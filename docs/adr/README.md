@@ -9,7 +9,7 @@ See [ADR-0001](./0001-record-architecture-decisions.md) for the process itself.
 | [0002](./0002-metric-set.md) | Metric set and thresholds | Accepted |
 | [0003](./0003-llm-as-judge.md) | LLM as judge | Accepted |
 | [0004](./0004-dataset-construction.md) | Dataset construction and maintenance | Accepted |
-| 0005 | Result format and report specification | Planned — Milestone 2 |
+| [0005](./0005-result-format-and-report-specification.md) | Result format and report specification | Accepted |
 | 0006 | Regression gating policy | Planned — Milestone 3 |
 
 ## How the accepted decisions fit together

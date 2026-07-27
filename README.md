@@ -3,8 +3,8 @@
 > How to know whether your RAG system actually works — metrics that mean something, a golden
 > dataset you can maintain, and a judge you can trust. Documented first, implemented in the open.
 
-[![Phase](https://img.shields.io/badge/phase-1%20methodology-blue)](./ROADMAP.md)
-[![ADRs](https://img.shields.io/badge/ADRs-4-green)](./docs/adr)
+[![Phase](https://img.shields.io/badge/phase-2%20contracts-blue)](./ROADMAP.md)
+[![ADRs](https://img.shields.io/badge/ADRs-5-green)](./docs/adr)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](./LICENSE)
 
 Almost every RAG system is evaluated the same way: somebody on the team asks it fifteen
@@ -29,7 +29,8 @@ work.** That is what this repository is about.
 | Metrics reference | Done | [docs/metrics.md](./docs/metrics.md) |
 | Golden dataset guide | Done | [docs/golden-dataset.md](./docs/golden-dataset.md) |
 | Evaluation pipeline | Done | [docs/diagrams](./docs/diagrams) |
-| Architecture Decision Records | 4 published | [docs/adr](./docs/adr) |
+| Architecture Decision Records | 5 published | [docs/adr](./docs/adr) |
+| Contracts (dataset schema, system-response interface, result format, judge prompts, worked example) | Done — Phase 2 | [contracts/schemas](./contracts/schemas) · [docs/judge-prompts](./docs/judge-prompts) · [examples/](./examples) |
 | Toolkit implementation | Planned — Phase 3 | [ROADMAP.md](./ROADMAP.md) |
 
 ## The four questions this answers
@@ -62,8 +63,8 @@ has to be right before the tooling is worth building, so the methodology is what
 
 Four phases, tracked as GitHub milestones. See [ROADMAP.md](./ROADMAP.md).
 
-1. **Methodology** — metrics, thresholds, dataset guidance, judge calibration
-2. **Contracts** — dataset schema, result format, report specification
+1. **Methodology** — metrics, thresholds, dataset guidance, judge calibration — done
+2. **Contracts** — dataset schema, result format, report specification — done
 3. **Toolkit** — runner, metric implementations, HTML report, CI integration
 4. **Validation** — judge agreement study, published baselines, drift monitoring
 

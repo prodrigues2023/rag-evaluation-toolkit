@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prodrigues2023.github.io/rag-evaluation-toolkit/schemas/system-response.json",
+  "title": "SystemResponse",
+  "description": "The minimum a system under test must produce for one question to be evaluable (ADR-0005). retrievedPassageIds separate from the final answer is a hard requirement -- without it the retrieval/generation split (ADR-0002) cannot be computed at all.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["questionId", "retrievedPassageIds", "answer", "refused", "citedPassageIds", "latencyMs"],
+  "properties": {
+    "questionId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Must match a DatasetItem's id."
+    },
+    "retrievedPassageIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Every passage retrieval returned, in ranked order -- required for context recall, context precision, MRR, and nDCG, none of which need a judge (docs/metrics.md)."
+    },
+    "answer": {
+      "type": ["string", "null"],
+      "description": "null when refused is true."
+    },
+    "refused": { "type": "boolean" },
+    "citedPassageIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Passage ids the answer actually cites -- for citation validity (docs/metrics.md), a subset of retrievedPassageIds."
+    },
+    "latencyMs": { "type": "number", "minimum": 0 },
+    "costUsd": { "type": ["number", "null"], "default": null, "minimum": 0 }
+  },
+  "examples": [
+    {
+      "questionId": "item-0007",
+      "retrievedPassageIds": ["hr-policy:1", "hr-policy:0"],
+      "answer": "At least 30 days' written notice, submitted through the HR portal.",
+      "refused": false,
+      "citedPassageIds": ["hr-policy:1"],
+      "latencyMs": 842.0,
+      "costUsd": 0.0014
+    },
+    {
+      "questionId": "item-0021",
+      "retrievedPassageIds": [],
+      "answer": null,
+      "refused": true,
+      "citedPassageIds": [],
+      "latencyMs": 120.0,
+      "costUsd": 0.0002
+    }
+  ]
+}

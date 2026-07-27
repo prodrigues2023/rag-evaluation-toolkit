@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prodrigues2023.github.io/rag-evaluation-toolkit/schemas/result.json",
+  "title": "Result",
+  "description": "One evaluation run (ADR-0005): per-item scores, per-slice aggregates, and provenance bundled as one document -- never split, so a score is never reported without the dataset/judge versions that make it comparable (ADR-0002, ADR-0003).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runId", "provenance", "items", "perSlice", "overallByMetric", "cost"],
+  "properties": {
+    "runId": { "type": "string", "minLength": 1 },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["datasetId", "datasetVersion", "systemVersion", "judgeModel", "judgePromptVersion", "startedAt", "completedAt"],
+      "properties": {
+        "datasetId": { "type": "string" },
+        "datasetVersion": { "type": "string" },
+        "systemVersion": { "type": "string" },
+        "judgeModel": { "type": "string" },
+        "judgePromptVersion": { "type": "string", "description": "e.g. \"faithfulness-v1\" -- the judge prompt library is versioned (ADR-0005)." },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/itemResult" }
+    },
+    "perSlice": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/sliceAggregate" },
+      "description": "Keyed by slice name (dataset-item.json's slice enum). Never collapsed into one overall score (ADR-0002)."
+    },
+    "overallByMetric": {
+      "type": "object",
+      "additionalProperties": { "type": "number" },
+      "description": "One average per metric across the whole run -- deliberately not a single combined score."
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["totalUsd", "judgeCallCount"],
+      "properties": {
+        "totalUsd": { "type": "number", "minimum": 0 },
+        "judgeCallCount": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "itemResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionId", "slice"],
+      "properties": {
+        "questionId": { "type": "string" },
+        "slice": { "type": "string" },
+        "contextRecall": { "type": ["number", "null"] },
+        "contextPrecision": { "type": ["number", "null"] },
+        "mrr": { "type": ["number", "null"] },
+        "ndcg": { "type": ["number", "null"] },
+        "faithfulness": { "type": ["number", "null"] },
+        "answerRelevance": { "type": ["number", "null"] },
+        "answerCorrectness": { "type": ["number", "null"] },
+        "refusalCorrect": { "type": ["boolean", "null"] },
+        "citationValidity": { "type": ["number", "null"] },
+        "latencyMs": { "type": ["number", "null"] },
+        "costUsd": { "type": ["number", "null"] },
+        "judgeReasons": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } },
+          "description": "Per-claim reasons per judge-scored metric (ADR-0003) -- what makes a failure debuggable."
+        }
+      }
+    },
+    "sliceAggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["itemCount"],
+      "properties": {
+        "itemCount": { "type": "integer", "minimum": 0 },
+        "contextRecall": { "type": ["number", "null"] },
+        "faithfulness": { "type": ["number", "null"] },
+        "refusalAccuracy": { "type": ["number", "null"] }
+      }
+    }
+  },
+  "examples": [
+    {
+      "runId": "run-2026-07-27-001",
+      "provenance": {
+        "datasetId": "worked-example-30",
+        "datasetVersion": "1.0.0",
+        "systemVersion": "rag-reference-architecture@4eebbde",
+        "judgeModel": "claude-haiku-4-5",
+        "judgePromptVersion": "faithfulness-v1",
+        "startedAt": "2026-07-27T10:00:00Z",
+        "completedAt": "2026-07-27T10:01:12Z"
+      },
+      "items": [
+        {
+          "questionId": "item-0007",
+          "slice": "straightforward_factual",
+          "contextRecall": 1.0,
+          "contextPrecision": 0.9,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "faithfulness": 1.0,
+          "answerRelevance": 0.95,
+          "answerCorrectness": null,
+          "refusalCorrect": true,
+          "citationValidity": 1.0,
+          "latencyMs": 842.0,
+          "costUsd": 0.0014,
+          "judgeReasons": { "faithfulness": ["Claim 1 (notice period) is entailed by hr-policy:1."] }
+        }
+      ],
+      "perSlice": {
+        "straightforward_factual": { "itemCount": 9, "contextRecall": 0.94, "faithfulness": 0.96, "refusalAccuracy": null },
+        "unanswerable": { "itemCount": 6, "contextRecall": null, "faithfulness": null, "refusalAccuracy": 1.0 }
+      },
+      "overallByMetric": { "contextRecall": 0.91, "faithfulness": 0.93, "refusalAccuracy": 0.97 },
+      "cost": { "totalUsd": 0.043, "judgeCallCount": 30 }
+    }
+  ]
+}

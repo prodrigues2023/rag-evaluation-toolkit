@@ -31,16 +31,22 @@ its basis or is marked provisional.
 
 **Goal:** the formats are specified, so results are portable and comparable across teams.
 
-| Issue | Deliverable |
-| --- | --- |
-| Dataset schema | JSON Schema with examples for every slice |
-| System adapter interface | What a system must expose to be evaluated |
-| Result format | Scores, per-slice breakdown, provenance, cost |
-| ADR-0005 | Result format and report specification |
-| Judge prompt library | Versioned prompts, one per metric |
-| Worked example dataset | 30 items over a public corpus, all slices represented |
+| Issue | Deliverable | Status |
+| --- | --- | --- |
+| Dataset schema | JSON Schema with examples for every slice | Done — [dataset-item.json](./contracts/schemas/dataset-item.json) |
+| System adapter interface | What a system must expose to be evaluated | Done — [system-response.json](./contracts/schemas/system-response.json) |
+| Result format | Scores, per-slice breakdown, provenance, cost | Done — [result.json](./contracts/schemas/result.json) |
+| ADR-0005 | Result format and report specification | Done — [ADR-0005](./docs/adr/0005-result-format-and-report-specification.md) |
+| Judge prompt library | Versioned prompts, one per metric | Done — [docs/judge-prompts](./docs/judge-prompts) (faithfulness, answer relevance, answer correctness — the three judge-scored metrics; the rest need no judge, per metrics.md) |
+| Worked example dataset | 30 items over a public corpus, all slices represented | Done — [examples/](./examples), all six slices at their target proportions |
 
-**Exit criteria:** two independent implementations could produce interchangeable results.
+**Exit criteria met** — every schema validates against the JSON Schema 2020-12 meta-schema
+with examples that validate against it, and all 30 worked-example items validate against
+`dataset-item.json`. Two independent implementations could produce interchangeable results:
+a system under test only has to expose `SystemResponse`'s five required fields (notably
+`retrievedPassageIds` separate from the final answer — a hard requirement, not optional,
+since it's what makes the retrieval/generation split in ADR-0002 computable at all), and a
+runner only has to consume `DatasetItem`s and emit a `Result`.
 
 ---
 

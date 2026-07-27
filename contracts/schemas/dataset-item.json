@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prodrigues2023.github.io/rag-evaluation-toolkit/schemas/dataset-item.json",
+  "title": "DatasetItem",
+  "description": "One golden-dataset item (ADR-0005, docs/golden-dataset.md). ground_truth_passages references stable passage ids, never text -- text breaks the moment chunk boundaries move.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "question", "ground_truth_passages", "answerable", "slice", "added", "reviewed"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "question": { "type": "string", "minLength": 1 },
+    "ground_truth_passages": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Passage ids required to answer. Empty for the unanswerable slice."
+    },
+    "reference_answer": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Required only if measuring answer correctness (docs/metrics.md) -- the expensive field, skip it otherwise."
+    },
+    "answerable": {
+      "type": "boolean",
+      "description": "Required on every item, not just the unanswerable slice -- refusal accuracy needs the negative class labeled explicitly."
+    },
+    "slice": {
+      "type": "string",
+      "enum": [
+        "straightforward_factual",
+        "multi_passage_synthesis",
+        "ambiguous_underspecified",
+        "unanswerable",
+        "adversarial_phrasing",
+        "temporal"
+      ]
+    },
+    "difficulty": {
+      "type": ["string", "null"],
+      "enum": ["easy", "medium", "hard", null],
+      "default": null
+    },
+    "source": {
+      "type": ["string", "null"],
+      "enum": ["production_log", "domain_expert", "synthetic", "hand_written", null],
+      "default": null
+    },
+    "added": { "type": "string", "format": "date" },
+    "reviewed": { "type": "string", "format": "date" }
+  },
+  "examples": [
+    {
+      "id": "item-0007",
+      "question": "How many days' notice before a leave of absence?",
+      "ground_truth_passages": ["hr-policy:1"],
+      "reference_answer": "At least 30 days, submitted through the HR portal.",
+      "answerable": true,
+      "slice": "straightforward_factual",
+      "difficulty": "easy",
+      "source": "hand_written",
+      "added": "2026-07-27",
+      "reviewed": "2026-07-27"
+    },
+    {
+      "id": "item-0021",
+      "question": "What is the office parking policy?",
+      "ground_truth_passages": [],
+      "reference_answer": null,
+      "answerable": false,
+      "slice": "unanswerable",
+      "difficulty": "medium",
+      "source": "hand_written",
+      "added": "2026-07-27",
+      "reviewed": "2026-07-27"
+    }
+  ]
+}

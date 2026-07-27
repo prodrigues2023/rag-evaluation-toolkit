@@ -4,8 +4,8 @@
 > dataset que dá para manter e um juiz em que dá para confiar. Documentado primeiro,
 > implementado em público.
 
-[![Fase](https://img.shields.io/badge/fase-1%20metodologia-blue)](./ROADMAP.md)
-[![ADRs](https://img.shields.io/badge/ADRs-4-green)](./docs/adr)
+[![Fase](https://img.shields.io/badge/fase-2%20contratos-blue)](./ROADMAP.md)
+[![ADRs](https://img.shields.io/badge/ADRs-5-green)](./docs/adr)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)](./LICENSE)
 
 Quase todo sistema RAG é avaliado do mesmo jeito: alguém do time faz quinze perguntas, as
@@ -30,7 +30,8 @@ família.** É disso que este repositório trata.
 | Referência de métricas | Pronto | [docs/metrics.md](./docs/metrics.md) |
 | Guia do golden dataset | Pronto | [docs/golden-dataset.md](./docs/golden-dataset.md) |
 | Pipeline de avaliação | Pronto | [docs/diagrams](./docs/diagrams) |
-| Registros de Decisão de Arquitetura | 4 publicados | [docs/adr](./docs/adr) |
+| Registros de Decisão de Arquitetura | 5 publicados | [docs/adr](./docs/adr) |
+| Contratos (schema do dataset, interface system-response, formato de resultado, prompts de juiz, exemplo completo) | Pronto — Fase 2 | [contracts/schemas](./contracts/schemas) |
 | Implementação do toolkit | Planejada — Fase 3 | [ROADMAP.md](./ROADMAP.md) |
 
 ## As quatro perguntas que isto responde
@@ -60,8 +61,8 @@ ela diagnostica.
 
 Quatro fases, acompanhadas como milestones no GitHub. Detalhes em [ROADMAP.md](./ROADMAP.md).
 
-1. **Metodologia** — métricas, limiares, dataset, calibração do juiz
-2. **Contratos** — schema do dataset, formato de resultado, especificação do relatório
+1. **Metodologia** — métricas, limiares, dataset, calibração do juiz — pronto
+2. **Contratos** — schema do dataset, formato de resultado, especificação do relatório — pronto
 3. **Toolkit** — runner, implementação das métricas, relatório HTML, integração com CI
 4. **Validação** — estudo de concordância com humanos, baselines publicados, monitoramento de drift
 
