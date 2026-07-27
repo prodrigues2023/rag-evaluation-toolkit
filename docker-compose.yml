@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      RUN_DIR: /app/runs
+    ports:
+      - "8000:8000"
+    volumes:
+      - rageval-runs:/app/runs
+
+volumes:
+  rageval-runs:

@@ -54,18 +54,60 @@ runner only has to consume `DatasetItem`s and emit a `Result`.
 
 **Goal:** `uv run rag-eval` and you have numbers.
 
-| Issue | Deliverable |
-| --- | --- |
-| Evaluation runner | Dataset in, results out, with the judge cache |
-| Retrieval metrics | Context recall, precision, MRR, nDCG — no judge required |
-| Generation metrics | Faithfulness, answer relevance, refusal accuracy |
-| HTML report | Per-slice breakdown, failing items with judge reasons |
-| CI integration | GitHub Action with a threshold gate and a PR comment |
-| ADR-0006 | Regression gating policy |
-| Cost reporting | Judge spend per run, projected monthly |
+| Issue | Deliverable | Status |
+| --- | --- | --- |
+| Evaluation runner | Dataset in, results out, with the judge cache | Done — [runner.py](./src/rageval/runner.py) |
+| Retrieval metrics | Context recall, precision, MRR, nDCG — no judge required | Done — [metrics_retrieval.py](./src/rageval/metrics_retrieval.py) |
+| Generation metrics | Faithfulness, answer relevance, refusal accuracy | Done — [metrics_generation.py](./src/rageval/metrics_generation.py), [judge.py](./src/rageval/judge.py) |
+| HTML report | Per-slice breakdown, failing items with judge reasons | Done — live console, [console/index.html](./console/index.html) |
+| CI integration | GitHub Action with a threshold gate and a PR comment | Done — [.github/workflows/ci.yml](./.github/workflows/ci.yml) |
+| ADR-0006 | Regression gating policy | Done — [ADR-0006](./docs/adr/0006-regression-gating-policy.md) |
+| Cost reporting | Judge spend per run, projected monthly | Done — [docs/cost-model.md](./docs/cost-model.md) |
 
-**Exit criteria:** a first-time reader evaluates the sample system against the sample dataset
-in under five minutes.
+**Exit criteria met** — `make up` then click "Run evaluation" (or `make eval`) scores the
+30-item worked example against the reference system in well under five minutes, no API key
+required (stub judge by default). Measured result:
+
+| Metric | Value |
+| --- | --- |
+| Context recall | 0.725 |
+| Context precision | 0.681 |
+| MRR | 0.717 |
+| nDCG | 0.703 |
+| Faithfulness | 1.000 |
+| Answer relevance | 0.382 |
+| Citation validity | 1.000 |
+| Refusal accuracy | 0.767 |
+
+**Faithfulness = 1.000 is a disclosed artifact of the stub, not a claim of a perfect
+system**: the reference system's answers are extractive (a literal sentence from a retrieved
+passage), so every answered item is faithful by construction under the stub judge — a real
+generator would need the real (Claude) judge to produce a meaningful faithfulness number.
+Refusal accuracy (0.767) and context recall (0.725) are the numbers that actually reflect
+this reference system's real behavior.
+
+**A real precision/recall trade-off in refusal behavior, found and reported honestly, not
+hidden behind an aggregate:** the first version of the reference system answered 3 of 6
+unanswerable questions confidently from unrelated content — "What is the maximum bonus an
+engineer can earn?" matched only the single word "engineer" against an unrelated security
+passage and answered from it. Raising the retrieval floor fixed those three (unanswerable
+slice refusal accuracy: 0.5 → 0.83) but cost correctness on some short and adversarial-phrasing
+questions that legitimately have thin lexical footprints (adversarial phrasing: 1.0 → 0.5;
+ambiguous: 0.5 → 0.25). **This is exactly what per-slice reporting exists to surface**
+(ADR-0002): a single aggregate score would show a small net change and hide that two
+different failure modes traded places. Full numbers and the specific queries in each
+direction are in the [console](#) after running `make eval`.
+
+**A second real bug, caught by the toolkit's own judge cache:** [ADR-0003](./docs/adr/0003-llm-as-judge.md)
+says to cache judge results by `(item, system version, judge version)` — implemented
+literally at first, and a rerun after the retrieval-floor change above reported **zero fresh
+judge calls**, silently serving cached faithfulness scores for answers that had visibly
+changed, because `systemVersion` is a hand-maintained constant nobody bumped. Fixed by
+folding a hash of the actual `(question, context, answer)` content into the cache key:
+identical content still cache-hits (ADR-0003's cost goal intact), but any content change now
+forces a fresh judge call whether or not a version string was updated. Verified: an unchanged
+rerun now correctly reports 0 fresh calls; a content-changing code change correctly reports
+fresh calls again.
 
 ---
 

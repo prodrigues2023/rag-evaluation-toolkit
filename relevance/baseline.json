@@ -1,0 +1,10 @@
+{
+  "contextRecall": 0.7246376811594203,
+  "contextPrecision": 0.6814009661835749,
+  "mrr": 0.717391304347826,
+  "ndcg": 0.7025637211943312,
+  "faithfulness": 1.0,
+  "answerRelevance": 0.38232782755907224,
+  "citationValidity": 1.0,
+  "refusalAccuracy": 0.7666666666666667
+}
